@@ -1,6 +1,6 @@
-# Lab 6: REST Controllers and AOP
+# Lab 7: REST API with Validation and Exception Handling
 
-This project demonstrates RESTful web services implementation using Spring Boot with Aspect-Oriented Programming (AOP) for cross-cutting concerns.
+This project demonstrates RESTful web services implementation using Spring Boot with Jakarta Validation, comprehensive exception handling, and Aspect-Oriented Programming (AOP) for cross-cutting concerns.
 
 ## Features
 
@@ -8,12 +8,15 @@ This project demonstrates RESTful web services implementation using Spring Boot 
 - **GET** `/api/cartoons` - Retrieve all cartoons (200 OK)
 - **GET** `/api/cartoons/appeared/{year}` - Find cartoons by year (200 OK)
 - **GET** `/api/cartoons/{id}` - Find cartoon by ID (200 OK, 404 if not found)
+- **POST** `/api/cartoons` - Create a new cartoon (201 CREATED, 400 if validation fails, 409 if duplicate)
+- **PATCH** `/api/cartoons` - Update studio for a cartoon by ID (204 NO CONTENT, 400 if validation fails, 404 if not found)
 - **DELETE** `/api/cartoons/{id}` - Delete cartoon by ID (204 NO CONTENT, 404 if not found)
 - **DELETE** `/api/cartoons/appeared/{year}` - Delete all cartoons by year (204 NO CONTENT)
 
 ### Key Technologies
 - Spring Boot 3.5.5
 - Spring Web (REST Controllers)
+- Jakarta Validation (Bean Validation)
 - Spring AOP (Aspect-Oriented Programming)
 - Spring JDBC (Data Access)
 - H2 Database (In-memory)
@@ -35,8 +38,11 @@ The project includes AOP aspects for:
 
 ### Exception Handling
 - Centralized exception handling using `@RestControllerAdvice`
-- Custom `CartoonNotFoundException` with 404 NOT FOUND response
-- Error responses include message and timestamp
+- **CartoonNotFoundException** - 404 NOT FOUND (when cartoon ID doesn't exist)
+- **MethodArgumentNotValidException** - 400 BAD REQUEST (when validation fails)
+- **HttpMessageNotReadableException** - 400 BAD REQUEST (when JSON is malformed)
+- **AlreadyExists** - 409 CONFLICT (when duplicate cartoon title is detected)
+- All error responses include message and timestamp
 
 ### API Documentation
 - Swagger UI available at: `http://localhost:8080/swagger-ui/index.html`
@@ -69,7 +75,9 @@ src/main/java/ie/spring/heroes/
 │   └── entities/
 │       └── Cartoon.java             # Entity class
 ├── dtos/
-│   └── CartoonDTO.java              # Data Transfer Object
+│   ├── CartoonDTO.java              # Data Transfer Object
+│   ├── CreateCartoonDTO.java       # DTO for POST requests (with validation)
+│   └── UpdateStudioDTO.java        # DTO for PATCH requests (with validation)
 └── aspects/
     └── Aspects.java                # AOP aspects for logging
 ```
@@ -78,11 +86,12 @@ src/main/java/ie/spring/heroes/
 
 - H2 in-memory database
 - Schema and sample data loaded automatically on startup
-- Cartoons table with fields: cartoon_id, title, creator, year_appeared, genre
+- Cartoons table with fields: cartoon_id, title, creator, year_appeared, genre, studio
 
 ## Dependencies
 
 - `spring-boot-starter-web` - Web and REST support
+- `spring-boot-starter-validation` - Jakarta Bean Validation
 - `spring-boot-starter-aop` - Aspect-Oriented Programming
 - `spring-boot-starter-data-jdbc` - JDBC support
 - `springdoc-openapi-starter-webmvc-ui` - Swagger/OpenAPI documentation
@@ -90,12 +99,26 @@ src/main/java/ie/spring/heroes/
 - `lombok` - Reduces boilerplate code
 - `h2` - In-memory database
 
+## Lab 7 Learning Outcomes
+
+- ✅ Understanding the difference between PATCH, PUT and POST
+- ✅ Creating PATCH method for partial updates
+- ✅ Creating POST method for resource creation
+- ✅ Jakarta Validation with `@Valid` annotation
+- ✅ Validation constraints (`@NotEmpty`, `@NotNull`)
+- ✅ Comprehensive exception handling for validation errors
+- ✅ Handling duplicate resource conflicts (409 CONFLICT)
+- ✅ Handling malformed JSON requests (400 BAD REQUEST)
+
 ## Best Practices Implemented
 
 - ✅ Resource-based REST endpoints
-- ✅ Appropriate HTTP status codes
+- ✅ Appropriate HTTP status codes (200, 201, 204, 400, 404, 409)
 - ✅ DTOs to hide database structure
-- ✅ Centralized exception handling
+- ✅ Jakarta Validation for request body validation
+- ✅ Centralized exception handling with `@RestControllerAdvice`
 - ✅ AOP for cross-cutting concerns
 - ✅ Transaction management
 - ✅ Clean separation of concerns
+- ✅ Proper use of PATCH for partial updates
+- ✅ Proper use of POST for resource creation
