@@ -1,9 +1,12 @@
 package ie.spring.heroes.controller;
 
 import ie.spring.heroes.dtos.CartoonDTO;
+import ie.spring.heroes.dtos.CreateCartoonDTO;
+import ie.spring.heroes.dtos.UpdateStudioDTO;
 import ie.spring.heroes.service.CartoonService;
 import ie.spring.heroes.service.CartoonNotFoundException;
 import ie.spring.heroes.daos.entities.Cartoon;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,7 +28,8 @@ public class CartoonController {
                 cartoon.getTitle(),
                 cartoon.getCreator(),
                 cartoon.getYearAppeared(),
-                cartoon.getGenre()
+                cartoon.getGenre(),
+                cartoon.getStudio()
         );
     }
 
@@ -61,6 +65,25 @@ public class CartoonController {
     public ResponseEntity<Void> deleteByYear(@PathVariable int year) {
         cartoonService.deleteByYear(year);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping
+    public ResponseEntity<Void> updateStudio(@Valid @RequestBody UpdateStudioDTO updateStudioDTO) {
+        cartoonService.updateStudio(updateStudioDTO.getId(), updateStudioDTO.getStudio());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping
+    public ResponseEntity<CartoonDTO> createCartoon(@Valid @RequestBody CreateCartoonDTO createCartoonDTO) {
+        Cartoon cartoon = new Cartoon();
+        cartoon.setTitle(createCartoonDTO.title());
+        cartoon.setCreator(createCartoonDTO.creator());
+        cartoon.setYearAppeared(createCartoonDTO.yearAppeared());
+        cartoon.setGenre(createCartoonDTO.genre());
+        cartoon.setStudio(createCartoonDTO.studio());
+        
+        Cartoon savedCartoon = cartoonService.save(cartoon);
+        return ResponseEntity.status(HttpStatus.CREATED).body(convertToDTO(savedCartoon));
     }
 }
 

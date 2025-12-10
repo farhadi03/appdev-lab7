@@ -18,14 +18,15 @@ public class CartoonRepositoryImpl implements CartoonRepository {
 
     @Override
     public Cartoon save(Cartoon cartoon) {
-        String sql = "INSERT INTO cartoons (title, creator, year_appeared, genre) " +
-                "VALUES(:title, :creator, :yearAppeared, :genre)";
+        String sql = "INSERT INTO cartoons (title, creator, year_appeared, genre, studio) " +
+                "VALUES(:title, :creator, :yearAppeared, :genre, :studio)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcClient.sql(sql)
                 .param("title", cartoon.getTitle())
                 .param("creator", cartoon.getCreator())
                 .param("yearAppeared", cartoon.getYearAppeared())
                 .param("genre", cartoon.getGenre())
+                .param("studio", cartoon.getStudio())
                 .update(keyHolder);
         cartoon.setCartoonId(keyHolder.getKey().intValue());
         return cartoon;
@@ -73,6 +74,25 @@ public class CartoonRepositoryImpl implements CartoonRepository {
                 .param("id", id)
                 .query(Cartoon.class)
                 .optional();
+    }
+
+    @Override
+    public int updateStudio(int id, String studio) {
+        String sql = "UPDATE cartoons SET studio = :studio WHERE cartoon_id = :id";
+        return jdbcClient.sql(sql)
+                .param("studio", studio)
+                .param("id", id)
+                .update();
+    }
+
+    @Override
+    public boolean existsByTitle(String title) {
+        String sql = "SELECT COUNT(*) FROM cartoons WHERE title = :title";
+        Integer count = jdbcClient.sql(sql)
+                .param("title", title)
+                .query(Integer.class)
+                .single();
+        return count != null && count > 0;
     }
 }
 

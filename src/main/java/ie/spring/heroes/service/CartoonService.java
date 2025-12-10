@@ -12,5 +12,6 @@ public interface CartoonService {
     Cartoon findById(int id) throws CartoonNotFoundException;
     void deleteById(int id) throws CartoonNotFoundException;
     void deleteByYear(int year);
+    void updateStudio(int id, String studio) throws CartoonNotFoundException;
 }
 

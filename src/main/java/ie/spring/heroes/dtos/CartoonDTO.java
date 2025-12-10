@@ -13,5 +13,6 @@ public class CartoonDTO {
     private String creator;
     private int yearAppeared;
     private String genre;
+    private String studio;
 }
 

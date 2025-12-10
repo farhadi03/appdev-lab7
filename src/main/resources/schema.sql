@@ -13,5 +13,6 @@ CREATE TABLE cartoons (
                         title VARCHAR(100) NOT NULL,
                         creator VARCHAR(100),
                         year_appeared INT,
-                        genre VARCHAR(50)
+                        genre VARCHAR(50),
+                        studio VARCHAR(100)
 );

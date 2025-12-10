@@ -13,5 +13,7 @@ public interface CartoonRepository {
     List<Cartoon> findAll();
     List<Cartoon> findByYear(int year);
     Optional<Cartoon> findById(int id);
+    int updateStudio(int id, String studio);
+    boolean existsByTitle(String title);
 }
 

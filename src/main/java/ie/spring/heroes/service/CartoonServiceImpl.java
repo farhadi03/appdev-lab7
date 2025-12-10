@@ -2,6 +2,7 @@ package ie.spring.heroes.service;
 
 import ie.spring.heroes.daos.CartoonRepository;
 import ie.spring.heroes.daos.entities.Cartoon;
+import ie.spring.heroes.service.AlreadyExists;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,9 @@ public class CartoonServiceImpl implements CartoonService {
     @Override
     @Transactional
     public Cartoon save(Cartoon cartoon) {
+        if (cartoonRepository.existsByTitle(cartoon.getTitle())) {
+            throw new AlreadyExists("Cartoon with title '" + cartoon.getTitle() + "' already exists in the database.");
+        }
         return cartoonRepository.save(cartoon);
     }
 
@@ -57,6 +61,15 @@ public class CartoonServiceImpl implements CartoonService {
     @Transactional
     public void deleteByYear(int year) {
         cartoonRepository.deleteByYear(year);
+    }
+
+    @Override
+    @Transactional
+    public void updateStudio(int id, String studio) throws CartoonNotFoundException {
+        int rowsAffected = cartoonRepository.updateStudio(id, studio);
+        if (rowsAffected == 0) {
+            throw new CartoonNotFoundException("Cartoon with id " + id + " was not found.");
+        }
     }
 }
 
